@@ -102,7 +102,7 @@ export default function HomeScreen() {
                 renderItem={({ item }) => <StudentItem student={item} onPress={handleSelect} isSelected={selectedStudent?.id === item.id} />}
                 ListEmptyComponent={
                     <View style={styles.empty}>
-                        <Text style={styles.emptyText}>No students match "{query}"</Text>
+                        <Text style={styles.emptyText}>No students match &quot;{query}&quot;</Text>
                     </View>
                 }
             />

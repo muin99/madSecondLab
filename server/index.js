@@ -110,7 +110,7 @@ app.get("/students", (req, res) => {
 
 // POST /students — add a new student
 app.post("/students", (req, res) => {
-  const { name, studentId, department, bio, skills } = req.body;
+  const { name, studentId, department, bio, skills, avatarUrl, location, latitude, longitude } = req.body;
 
   if (!name || !studentId || !department) {
     return res
@@ -135,6 +135,8 @@ app.post("/students", (req, res) => {
     avatarUrl: avatarUrl ?? `https://i.pravatar.cc/150?u=${id}`,
 
     location: location ?? "",
+    latitude,
+    longitude,
   };
 
   students.unshift(newStudent); // prepend so it appears at top

@@ -1,6 +1,6 @@
 // components/add-student-form.tsx
 
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,7 +15,7 @@ import { showAlert } from "../services/alert";
 import { Student } from "../data/students";
 import FormField from "./form-field";
 import PhotoCapture from "./photo-capture";
-import LocationField from "./location-field"; 
+import LocationField from "./location-field";
 
 // Shape of the form's own state — note skillsText is a single
 // string here; it gets split into an array only on submit.
@@ -81,6 +81,15 @@ export default function AddStudentForm() {
     skillsText: "",
   });
 
+  const { scannedId } = useLocalSearchParams<{ scannedId?: string }>();
+
+  useEffect(() => {
+    if (!scannedId) return;
+
+    setFormData((previous) => ({ ...previous, studentId: scannedId }));
+    router.setParams({ scannedId: "" });
+  }, [scannedId]);
+
   // Separate state — unrelated to form field values
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -96,7 +105,11 @@ export default function AddStudentForm() {
 
   const [photo, setPhoto] = useState<string | null>(null);
 
-  const [location, setLocation] = useState(""); 
+  const [location, setLocation] = useState<{
+    label: string;
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
   // Generic field updater — one function handles all 5 fields
   const updateField = (field: keyof FormData, value: string) => {
@@ -152,13 +165,15 @@ export default function AddStudentForm() {
 
     let cancelled = false; // set by the cleanup if the screen unmounts
 
-    api
-      .post<Student>("/students", {
+    api.post<Student>("/students", {
         avatarUrl: photo ?? undefined,
         name: formData.name.trim(),
         studentId: formData.studentId.trim(),
         department: formData.department.trim(),
         bio: formData.bio.trim(),
+        location: location?.label,
+        latitude: location?.latitude,
+        longitude: location?.longitude,
         skills: formData.skillsText
           .split(",")
           .map((s) => s.trim())
@@ -211,6 +226,9 @@ export default function AddStudentForm() {
         autoCapitalize="none"
         error={getFieldError("studentId")}
       />
+      <Pressable onPress={() => router.push("/scan-id")}>
+        <Text>Scan ID</Text>
+      </Pressable>
 
       <FormField
         label="Department"
@@ -221,7 +239,7 @@ export default function AddStudentForm() {
         error={getFieldError("department")}
       />
 
-      <LocationField value={location} onChange={setLocation} /> 
+      <LocationField value={location?.label ?? ""} onChange={setLocation} />
 
       <FormField
         label="Bio"

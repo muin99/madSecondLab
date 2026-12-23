@@ -1,10 +1,12 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 
 import { useRef, useState } from "react";
+import * as ImagePicker from "expo-image-picker";
 
 import {
   ActivityIndicator,
   Image,
+  Linking,
   Pressable,
   StyleSheet,
   Text,
@@ -25,6 +27,8 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
   // permission is null for a moment while the OS is being asked.
 
   const [permission, requestPermission] = useCameraPermissions();
+
+  const cameraBlocked = permission?.canAskAgain === false && !permission.granted;
 
   const cameraRef = useRef<CameraView>(null);
 
@@ -87,6 +91,26 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
       setIsTaking(false);
     }
   };
+  const chooseFromLibrary = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.2,
+        base64: true,
+      });
+
+      if (result.canceled) return;
+
+      const base64 = result.assets[0].base64;
+      if (base64) {
+        onChange(`data:image/jpeg;base64,${base64}`);
+      }
+    } catch {
+      showAlert("Error", "Could not choose a photo. Please try again.");
+    }
+  };
 
   // ── Live camera view ─────────────────────────────────
 
@@ -109,7 +133,6 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
               <Text style={styles.primaryText}>Capture</Text>
             )}
           </Pressable>
-
           <Pressable
             style={[styles.button, styles.secondary]}
             onPress={() => setCameraOpen(false)}
@@ -139,11 +162,15 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
         <View style={styles.column}>
           <Pressable
             style={[styles.button, styles.primary]}
-            onPress={openCamera}
+            onPress={cameraBlocked ? () => Linking.openSettings() : openCamera}
           >
             <Text style={styles.primaryText}>
-              {value ? "Retake Photo" : "Take Photo"}
+              {cameraBlocked ? "Open Settings" : value ? "Retake Photo" : "Take Photo"}
             </Text>
+          </Pressable>
+
+          <Pressable style={[styles.button, styles.secondary]} onPress={chooseFromLibrary}>
+            <Text style={styles.secondaryText}>Choose from Library</Text>
           </Pressable>
 
           {value && (
