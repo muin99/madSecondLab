@@ -1,5 +1,5 @@
 # StudentDirectory
-
+Final Labtask
 A searchable, scrollable list of student profile cards with a tappable detail view an "Add Student" form with live validation, global state with `useReducer` and `useContext`, a Statistics tab built with advanced hooks, persistence with AsyncStorage, a local Express REST API, built with **React Native**, **Expo**, and **TypeScript**.
 
 **This branch is the starting point for the Week 9 lab (Device APIs: camera and location).** It contains the finished Week 8 code, without the graded Week 8 Lab Task. `expo-camera`, `expo-location`, the photo and location components, and the server changes for them do not exist yet: you add them in the lab.
